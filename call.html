@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect Multinacional – Call Center</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: Arial, sans-serif; color: #222; }
+nav { background:#003366; display:flex; align-items:center; justify-content:space-between; padding:0 24px; height:54px; position:sticky; top:0; z-index:100; }
+.logo-nav { color:#fff; font-size:1rem; font-weight:bold; cursor:pointer; }
+nav ul { list-style:none; display:flex; gap:4px; flex-wrap:wrap; }
+nav ul li a { color:#cde; text-decoration:none; padding:6px 11px; border-radius:4px; font-size:0.85rem; cursor:pointer; display:block; }
+nav ul li a:hover { background:#0055aa; color:#fff; }
+.page { display:none; }
+.page.active { display:block; }
+.hero { background:linear-gradient(135deg,#003366 60%,#0066cc); color:#fff; text-align:center; padding:70px 20px 55px; }
+.hero h1 { font-size:2rem; margin-bottom:12px; }
+.hero p { font-size:1rem; max-width:560px; margin:0 auto 24px; opacity:0.9; }
+.btn { background:#ff6600; color:#fff; border:none; padding:10px 26px; border-radius:5px; font-size:0.95rem; cursor:pointer; display:inline-block; }
+.btn:hover { background:#e05500; }
+.cards { display:flex; flex-wrap:wrap; gap:16px; justify-content:center; padding:40px 24px; background:#f4f7fb; }
+.card { background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.09); padding:24px 18px; width:220px; text-align:center; }
+.card .ic { font-size:2rem; margin-bottom:8px; }
+.card h3 { color:#003366; margin-bottom:6px; font-size:0.95rem; }
+.card p { font-size:0.83rem; color:#555; }
+section { padding:40px 36px; }
+section h2 { color:#003366; font-size:1.5rem; margin-bottom:18px; border-left:5px solid #ff6600; padding-left:10px; }
+section p, section li { color:#444; line-height:1.7; font-size:0.93rem; }
+section ul { padding-left:18px; margin-top:8px; }
+section ul li { margin-bottom:7px; }
+.sobre-grid { display:flex; flex-wrap:wrap; gap:20px; }
+.sobre-box { flex:1; min-width:240px; background:#f0f5ff; border-radius:8px; padding:20px; }
+.sobre-box h3 { color:#003366; margin-bottom:8px; }
+
+/* Portfolio */
+.port-grid { display:flex; flex-wrap:wrap; gap:16px; }
+.port-item {
+  background:#fff; border-radius:8px; border:1px solid #dde;
+  padding:20px; flex:1; min-width:210px; cursor:pointer;
+  transition:transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.port-item:hover { transform:translateY(-3px); box-shadow:0 6px 18px rgba(0,51,102,0.15); border-color:#0055aa; }
+.port-item h3 { color:#0055aa; margin-bottom:6px; }
+.port-item > p { font-size:0.87rem; color:#555; }
+.port-link-hint { font-size:0.75rem; color:#ff6600; margin-top:10px; display:block; }
+.tag { display:inline-block; background:#003366; color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:10px; margin:3px 2px; }
+
+/* MODAL */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.55); z-index:200;
+  align-items:center; justify-content:center;
+  padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal-box {
+  background:#fff; border-radius:12px; max-width:680px; width:100%;
+  max-height:88vh; overflow-y:auto;
+  box-shadow:0 10px 40px rgba(0,0,30,0.35);
+  animation:fadeUp 0.22s ease;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.modal-header {
+  background:linear-gradient(135deg,#003366,#0055aa);
+  color:#fff; padding:24px 28px 20px;
+  border-radius:12px 12px 0 0;
+  position:relative;
+}
+.modal-header h2 { font-size:1.3rem; margin-bottom:6px; }
+.modal-header .modal-tags { margin-top:10px; }
+.modal-close {
+  position:absolute; top:14px; right:16px;
+  background:rgba(255,255,255,0.2); border:none; color:#fff;
+  width:30px; height:30px; border-radius:50%; font-size:1rem;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+.modal-close:hover { background:rgba(255,255,255,0.35); }
+.modal-body { padding:26px 28px; }
+.modal-body h3 { color:#003366; font-size:1rem; margin:18px 0 7px; }
+.modal-body h3:first-child { margin-top:0; }
+.modal-body p { color:#444; line-height:1.75; font-size:0.92rem; margin-bottom:8px; }
+.modal-body ul { padding-left:20px; margin-top:4px; }
+.modal-body ul li { color:#444; font-size:0.92rem; line-height:1.7; margin-bottom:5px; }
+.info-box {
+  background:#f0f5ff; border-left:4px solid #0055aa;
+  border-radius:6px; padding:14px 16px; margin:14px 0;
+  font-size:0.88rem; color:#333; line-height:1.65;
+}
+.modal-footer {
+  padding:16px 28px 22px;
+  display:flex; justify-content:flex-end; gap:10px;
+  border-top:1px solid #eee;
+}
+.modal-footer button { padding:9px 22px; border-radius:5px; font-size:0.9rem; cursor:pointer; border:none; }
+.btn-cerrar { background:#eee; color:#333; }
+.btn-cerrar:hover { background:#ddd; }
+.btn-contactar { background:#ff6600; color:#fff; }
+.btn-contactar:hover { background:#e05500; }
+
+/* Logos */
+.logos-section { padding:40px 36px; background:#f4f7fb; }
+.logos-section h2 { color:#003366; font-size:1.5rem; margin-bottom:8px; border-left:5px solid #ff6600; padding-left:10px; }
+.logos-section .subtitle { color:#666; font-size:0.9rem; margin-bottom:24px; }
+.logos-grid { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; }
+.logo-box { width:150px; height:95px; border:2px solid #ccd; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:0.82rem; color:#003366; font-weight:bold; background:#fff; }
+.logo-box span { font-size:1.8rem; margin-bottom:4px; }
+
+/* Contact */
+.contact-form { max-width:480px; display:flex; flex-direction:column; gap:12px; }
+.contact-form input, .contact-form textarea, .contact-form select { padding:9px 12px; border:1px solid #bbc; border-radius:5px; font-size:0.9rem; width:100%; font-family:Arial,sans-serif; }
+.contact-form textarea { resize:vertical; min-height:100px; }
+.contact-form button { background:#003366; color:#fff; border:none; padding:11px; border-radius:5px; font-size:0.95rem; cursor:pointer; }
+.contact-form button:hover { background:#0055aa; }
+#msg-ok { display:none; color:green; font-weight:bold; margin-top:6px; }
+.map-wrap { border-radius:8px; overflow:hidden; border:2px solid #ccd; max-width:680px; }
+.map-wrap iframe { width:100%; height:320px; border:none; display:block; }
+.addr p { margin-bottom:5px; color:#444; font-size:0.92rem; }
+footer { background:#001f44; color:#aac; text-align:center; padding:20px; font-size:0.82rem; }
+footer a { color:#7af; text-decoration:none; margin:0 7px; cursor:pointer; }
+footer a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo-nav" onclick="show('inicio')">&#128222; Connect Multinacional</span>
+  <ul>
+    <li><a onclick="show('inicio')">Inicio</a></li>
+    <li><a onclick="show('sobre')">Sobre Nosotros</a></li>
+    <li><a onclick="show('servicios')">Servicios</a></li>
+    <li><a onclick="show('contacto')">Contacto</a></li>
+    <li><a onclick="show('ubicacion')">Ubicacion</a></li>
+  </ul>
+</nav>
+
+<!-- INICIO -->
+<div id="inicio" class="page active">
+  <div class="hero">
+    <h1>Call Center Connect Multinacional</h1>
+    <p>Atencion al cliente excepcional, soporte tecnico y gestion de ventas con los mas altos estandares de calidad. Conectamos empresas con sus clientes.</p>
+    <button class="btn" onclick="show('sobre')">Conocenos</button>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="ic">&#128222;</div><h3>Llamadas Entrantes</h3><p>Atendemos las llamadas de sus clientes con agentes capacitados y tiempos de espera cortos.</p></div>
+    <div class="card"><div class="ic">&#128172;</div><h3>Atencion por Chat</h3><p>Respondemos consultas por chat y WhatsApp de forma rapida y con buena ortografia.</p></div>
+    <div class="card"><div class="ic">&#128200;</div><h3>Campanas de Ventas</h3><p>Llamamos a sus prospectos y clientes para ofrecer sus productos o servicios.</p></div>
+    <div class="card"><div class="ic">&#129309;</div><h3>Trato Personalizado</h3><p>Cada cliente es atendido con respeto y paciencia, siguiendo el guion de su empresa.</p></div>
+  </div>
+</div>
+
+<!-- SOBRE NOSOTROS -->
+<div id="sobre" class="page">
+  <section>
+    <h2>Sobre Nosotros</h2>
+    <p style="margin-bottom:22px;">Somos Connect Multinacional, un call center ubicado en Bogota con experiencia en atencion al cliente, ventas y soporte para empresas medianas. Trabajamos con un equipo comprometido, buenas practicas de servicio y herramientas sencillas pero efectivas.</p>
+    <div class="sobre-grid">
+      <div class="sobre-box">
+        <h3>&#127919; Mision</h3>
+        <p>Atender a los clientes de nuestros aliados con respeto, rapidez y solucion real a sus necesidades, siendo una extension confiable de su equipo de servicio.</p>
+      </div>
+      <div class="sobre-box">
+        <h3>&#128161; Vision</h3>
+        <p>Ser reconocidos como un call center serio y de confianza en Colombia, al que las empresas puedan acudir cuando necesitan reforzar su atencion al cliente.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:28px;">
+      <h3 style="color:#003366;margin-bottom:10px;font-size:1.1rem;">Lo que nos mueve</h3>
+      <ul>
+        <li><strong>Empatia:</strong> Escuchamos a cada cliente antes de responder.</li>
+        <li><strong>Compromiso:</strong> No cerramos un caso hasta que el cliente quede satisfecho.</li>
+        <li><strong>Trabajo en equipo:</strong> Los agentes se apoyan entre si para dar mejores respuestas.</li>
+        <li><strong>Respeto:</strong> Trato amable y profesional en cada llamada o mensaje.</li>
+        <li><strong>Mejora continua:</strong> Revisamos las grabaciones y retroalimentamos a nuestro equipo cada semana.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- SERVICIOS -->
+<div id="servicios" class="page">
+  <section style="background:#f9f9f9;">
+    <h2>Nuestros Servicios</h2>
+    <p style="margin-bottom:20px;">Haz clic en cualquier servicio para ver su descripcion detallada.</p>
+    <div class="port-grid">
+
+      <div class="port-item" onclick="openModal('atencion')">
+        <h3>&#128222; Atencion al Cliente</h3>
+        <p>Recibimos las llamadas de sus clientes y resolvemos sus dudas, quejas o solicitudes con amabilidad y eficiencia.</p>
+        <br><span class="tag">Inbound</span><span class="tag">Llamadas</span><span class="tag">PQRS</span>
+        <span class="port-link-hint">&#128269; Ver detalle</span>
+      </div>
+
+      <div class="port-item" onclick="openModal('ventas')">
+        <h3>&#128200; Ventas por Telefono</h3>
+        <p>Llamamos a sus prospectos o clientes para ofrecer sus productos, renovar contratos o recuperar clientes perdidos.</p>
+        <br><span class="tag">Outbound</span><span class="tag">Ventas</span><span class="tag">Retencion</span>
+        <span class="port-link-hint">&#128269; Ver detalle</span>
+      </div>
+
+      <div class="port-item" onclick="openModal('cobros')">
+        <h3>&#128178; Cobros y Cartera</h3>
+        <p>Gestionamos el cobro de facturas y acuerdos de pago con sus clientes de forma respetuosa y efectiva.</p>
+        <br><span class="tag">Cobranza</span><span class="tag">Negociacion</span><span class="tag">Cartera</span>
+        <span class="port-link-hint">&#128269; Ver detalle</span>
+      </div>
+
+      <div class="port-item" onclick="openModal('encuestas')">
+        <h3>&#128203; Encuestas y Seguimiento</h3>
+        <p>Llamamos a sus clientes despues de una compra o servicio para medir su satisfaccion y recoger opiniones.</p>
+        <br><span class="tag">Encuestas</span><span class="tag">Satisfaccion</span><span class="tag">Seguimiento</span>
+        <span class="port-link-hint">&#128269; Ver detalle</span>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="logos-section">
+    <h2>Herramientas que Usamos</h2>
+    <p class="subtitle">Plataformas con las que trabajamos dia a dia.</p>
+    <div class="logos-grid">
+      <div class="logo-box"><span>&#128222;</span>Telefonia IP</div>
+      <div class="logo-box"><span>&#128172;</span>WhatsApp Biz</div>
+      <div class="logo-box"><span>&#128202;</span>CRM Basico</div>
+      <div class="logo-box"><span>&#128203;</span>Zendesk</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACTO -->
+<div id="contacto" class="page">
+  <section>
+    <h2>Contacto</h2>
+    <p style="margin-bottom:18px;">Escribenos y un asesor te respondera a la brevedad.</p>
+    <div class="contact-form">
+      <input type="text" id="c-nombre" placeholder="Nombre completo">
+      <input type="email" id="c-email" placeholder="Correo electronico">
+      <input type="tel" id="c-tel" placeholder="Telefono (opcional)">
+      <select id="c-asunto">
+        <option value="">-- Selecciona un asunto --</option>
+        <option>Atencion al Cliente</option>
+        <option>Ventas por Telefono</option>
+        <option>Cobros y Cartera</option>
+        <option>Encuestas y Seguimiento</option>
+        <option>Cotizacion</option>
+        <option>Otro</option>
+      </select>
+      <textarea id="c-msg" placeholder="Tu mensaje..."></textarea>
+      <button onclick="enviar()">Enviar Mensaje</button>
+      <p id="msg-ok">&#10003; Mensaje enviado correctamente. Pronto te contactamos!</p>
+    </div>
+    <div style="margin-top:24px;">
+      <p>&#128231; Email: contacto@connectmultinacional.com</p>
+      <p>&#128222; Telefono: +57 601 347 5523</p>
+      <p>&#128205; Sede: Edificio Murillo Toro, Bogota D.C., Colombia</p>
+    </div>
+  </section>
+</div>
+
+<!-- UBICACION -->
+<div id="ubicacion" class="page">
+  <section style="background:#f4f7fb;">
+    <h2>Ubicacion</h2>
+    <div class="map-wrap">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d245.90!2d-74.0752677!3d4.6000777!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3f99a709279381%3A0x1019b8d5a07cf6cb!2sEdificio%20Murillo%20Toro%20%2B%20MinTic!5e0!3m2!1ses!2sco!4v1712345678"
+        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+    <div class="addr" style="margin-top:16px;">
+      <p>&#128205; Sede Principal: Edificio Murillo Toro, Bogota, Colombia</p>
+      <p>&#128337; Horario: Lunes a Viernes, 7:00 am – 7:00 pm | Sabados 8:00 am – 2:00 pm</p>
+      <p>&#128222; Telefono: +57 601 347 5523</p>
+      <p>&#128231; Email: contacto@connectmultinacional.com</p>
+      <p style="margin-top:12px;">
+        <a href="https://www.google.com/maps/place/Edificio+Murillo+Toro+%2B+MinTic/@4.6000777,-74.0752677,281m/data=!3m1!1e3!4m6!3m5!1s0x8e3f99a709279381:0x1019b8d5a07cf6cb!8m2!3d4.6000523!4d-74.0747125!16s%2Fg%2F1w4vkzs_?entry=ttu&g_ep=EgoyMDI2MDQwMS4wIKXMDSoASAFQAw%3D%3D"
+          target="_blank"
+          style="background:#003366;color:#fff;padding:8px 16px;border-radius:5px;text-decoration:none;font-size:0.88rem;">
+          &#127759; Abrir en Google Maps
+        </a>
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- ===== MODALES ===== -->
+
+<!-- Modal Atencion al Cliente -->
+<div class="modal-overlay" id="modal-atencion" onclick="closeModalOutside(event,'modal-atencion')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('modal-atencion')">&#10005;</button>
+      <h2>&#128222; Atencion al Cliente</h2>
+      <p style="opacity:0.85;font-size:0.88rem;">Respondemos las llamadas de sus clientes con amabilidad y solucion real</p>
+      <div class="modal-tags"><span class="tag">Inbound</span><span class="tag">Llamadas</span><span class="tag">PQRS</span></div>
+    </div>
+    <div class="modal-body">
+      <h3>¿En que consiste?</h3>
+      <p>Recibimos las llamadas que sus clientes hacen a su empresa. Nuestros agentes atienden solicitudes, quejas, reclamos y preguntas frecuentes siguiendo el guion y los procesos que usted nos indique.</p>
+      <h3>Lo que hacemos en cada llamada</h3>
+      <ul>
+        <li>Saludamos en nombre de su empresa segun el protocolo acordado</li>
+        <li>Escuchamos al cliente y entendemos su solicitud</li>
+        <li>Damos respuesta o buscamos la solucion con el equipo</li>
+        <li>Registramos el caso en el sistema para su seguimiento</li>
+        <li>Cerramos la llamada con confirmacion de satisfaccion</li>
+      </ul>
+      <div class="info-box">
+        &#9432; Trabajamos en horario de oficina de lunes a sabado. Si necesita horario extendido, lo conversamos segun su volumen de llamadas.
+      </div>
+      <h3>Ideal para</h3>
+      <ul>
+        <li>Empresas que reciben muchas llamadas y no tienen personal suficiente</li>
+        <li>Negocios que quieren mejorar la experiencia de sus clientes</li>
+        <li>Campanas temporales con alto volumen de contacto</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cerrar" onclick="closeModal('modal-atencion')">Cerrar</button>
+      <button class="btn-contactar" onclick="closeModal('modal-atencion');show('contacto')">Solicitar Cotizacion</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ventas -->
+<div class="modal-overlay" id="modal-ventas" onclick="closeModalOutside(event,'modal-ventas')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('modal-ventas')">&#10005;</button>
+      <h2>&#128200; Ventas por Telefono</h2>
+      <p style="opacity:0.85;font-size:0.88rem;">Llamamos a sus clientes para vender, renovar o recuperar</p>
+      <div class="modal-tags"><span class="tag">Outbound</span><span class="tag">Ventas</span><span class="tag">Retencion</span></div>
+    </div>
+    <div class="modal-body">
+      <h3>¿En que consiste?</h3>
+      <p>Nuestros agentes llaman a las bases de datos que usted nos entregue para ofrecer sus productos o servicios, renovar contratos proximos a vencer o recuperar clientes que dejaron de comprarle.</p>
+      <h3>Tipos de campana que manejamos</h3>
+      <ul>
+        <li>Oferta de productos o servicios nuevos</li>
+        <li>Renovacion de contratos o suscripciones</li>
+        <li>Recuperacion de clientes inactivos</li>
+        <li>Confirmar citas o demostraciones comerciales</li>
+      </ul>
+      <div class="info-box">
+        &#9432; Trabajamos con el guion de ventas que usted nos proporcione o lo ayudamos a construir uno sencillo y efectivo antes de arrancar la campana.
+      </div>
+      <h3>Como lo hacemos</h3>
+      <ul>
+        <li>Recibimos la base de datos y el guion</li>
+        <li>Capacitamos al agente con el producto antes de llamar</li>
+        <li>Registramos cada llamada y su resultado</li>
+        <li>Le entregamos un reporte semanal con los resultados</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cerrar" onclick="closeModal('modal-ventas')">Cerrar</button>
+      <button class="btn-contactar" onclick="closeModal('modal-ventas');show('contacto')">Solicitar Cotizacion</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cobros -->
+<div class="modal-overlay" id="modal-cobros" onclick="closeModalOutside(event,'modal-cobros')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('modal-cobros')">&#10005;</button>
+      <h2>&#128178; Cobros y Cartera</h2>
+      <p style="opacity:0.85;font-size:0.88rem;">Gestion de cobro respetuosa y con seguimiento real</p>
+      <div class="modal-tags"><span class="tag">Cobranza</span><span class="tag">Negociacion</span><span class="tag">Cartera</span></div>
+    </div>
+    <div class="modal-body">
+      <h3>¿En que consiste?</h3>
+      <p>Llamamos a los clientes que tienen facturas pendientes para recordarles el pago, acordar una fecha o negociar un plan de pago. Lo hacemos con respeto y sin presionar de forma inadecuada.</p>
+      <h3>Como manejamos el cobro</h3>
+      <ul>
+        <li><strong>Recordatorio amigable:</strong> Para clientes con pocos dias de mora, un mensaje cordial suele ser suficiente.</li>
+        <li><strong>Negociacion de fechas:</strong> Cuando el cliente no puede pagar de inmediato, buscamos una fecha realista.</li>
+        <li><strong>Acuerdo de pago:</strong> Para montos mayores, ayudamos a estructurar cuotas que el cliente pueda cumplir.</li>
+      </ul>
+      <div class="info-box">
+        &#9432; Todas las llamadas quedan grabadas y documentadas. Le enviamos reporte de gestion cada semana con el estado de cada caso.
+      </div>
+      <h3>Que necesitamos de su parte</h3>
+      <ul>
+        <li>Listado de clientes con saldo pendiente y telefono</li>
+        <li>Indicaciones sobre hasta donde puede negociar</li>
+        <li>Un contacto interno para escalar casos especiales</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cerrar" onclick="closeModal('modal-cobros')">Cerrar</button>
+      <button class="btn-contactar" onclick="closeModal('modal-cobros');show('contacto')">Solicitar Cotizacion</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Encuestas -->
+<div class="modal-overlay" id="modal-encuestas" onclick="closeModalOutside(event,'modal-encuestas')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('modal-encuestas')">&#10005;</button>
+      <h2>&#128203; Encuestas y Seguimiento</h2>
+      <p style="opacity:0.85;font-size:0.88rem;">Medimos la satisfaccion de sus clientes despues de cada servicio</p>
+      <div class="modal-tags"><span class="tag">Encuestas</span><span class="tag">Satisfaccion</span><span class="tag">Seguimiento</span></div>
+    </div>
+    <div class="modal-body">
+      <h3>¿En que consiste?</h3>
+      <p>Llamamos a sus clientes dias despues de una compra, instalacion o servicio para preguntarles como les fue. Recogemos sus respuestas y se las entregamos organizadas para que pueda tomar decisiones.</p>
+      <h3>Lo que medimos</h3>
+      <ul>
+        <li>Satisfaccion general con el producto o servicio</li>
+        <li>Calidad de la atencion recibida</li>
+        <li>Probabilidad de que recomienden su empresa</li>
+        <li>Comentarios abiertos o quejas que no llegaron a su empresa</li>
+      </ul>
+      <div class="info-box">
+        &#9432; Muchos clientes insatisfechos no se quejan directamente: simplemente se van. Con una llamada de seguimiento puede detectar esos casos a tiempo y actuar antes de perder al cliente.
+      </div>
+      <h3>Que le entregamos</h3>
+      <ul>
+        <li>Resumen semanal con los resultados de la encuesta</li>
+        <li>Listado de clientes que expresaron inconformidad para que los contacte</li>
+        <li>Comentarios textuales relevantes de los clientes</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cerrar" onclick="closeModal('modal-encuestas')">Cerrar</button>
+      <button class="btn-contactar" onclick="closeModal('modal-encuestas');show('contacto')">Solicitar Cotizacion</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2025 Call Center Connect Multinacional &middot; Todos los derechos reservados</p>
+  <p style="margin-top:6px;">
+    <a onclick="show('inicio')">Inicio</a>
+    <a onclick="show('sobre')">Sobre Nosotros</a>
+    <a onclick="show('servicios')">Servicios</a>
+    <a onclick="show('contacto')">Contacto</a>
+    <a onclick="show('ubicacion')">Ubicacion</a>
+  </p>
+</footer>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function openModal(id) {
+  document.getElementById('modal-' + id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(event, id) {
+  if (event.target === document.getElementById(id)) closeModal(id);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(function(m) { m.classList.remove('open'); });
+    document.body.style.overflow = '';
+  }
+});
+
+function enviar() {
+  var nombre = document.getElementById('c-nombre').value.trim();
+  var email  = document.getElementById('c-email').value.trim();
+  var msg    = document.getElementById('c-msg').value.trim();
+  if (!nombre || !email || !msg) {
+    alert('Por favor completa: Nombre, Correo y Mensaje.');
+    return;
+  }
+  document.getElementById('msg-ok').style.display = 'block';
+  document.getElementById('c-nombre').value = '';
+  document.getElementById('c-email').value = '';
+  document.getElementById('c-tel').value = '';
+  document.getElementById('c-asunto').value = '';
+  document.getElementById('c-msg').value = '';
+}
+</script>
+</body>
+</html>
